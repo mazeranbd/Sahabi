@@ -45,17 +45,11 @@ footer{background:#171410;color:#cdbfa9;padding:30px 20px;font-size:13px;margin-
 /* SAHABI monochrome identity */
 body{background:var(--bg);color:var(--ink)}header,footer{background:#050505;border-color:#333}header{border-bottom:1px solid #333}.nav nav a,.logo small,footer a,.eb{color:#c8c8c8}.logo{letter-spacing:1px}.hero{background-color:#080808}.hero:before{background:linear-gradient(90deg,#050505f2,#050505a6 62%,#05050540)}.hero p{color:#d0d0d0}.img{background:linear-gradient(145deg,#333,#111);color:#ddd}.card,.panel{background:var(--paper);border-color:#333}.chips button{border-color:#444}.chips .on,.sizes .on{background:#eee;color:#111;border-color:#eee}.sizes button{border-color:#555;color:var(--ink)}button,.btn{background:#eee;color:#111;border-radius:2px}button.gold,.btn{background:#eee;color:#111}button.o{background:transparent;border-color:#555;color:var(--ink)}input,select,textarea{background:#101010;border-color:#444;color:#f5f5f5}.notice{background:#242424;border-color:#555;color:#eee}.code,.dc{color:#d0d0d0}.badge,.new{background:#eee;color:#111}.muted{color:#aaa}.ok{color:#d4d4d4}.err{color:#f0a0a0}.msg{background:#eee;color:#111}.car{scrollbar-color:#666 #111}.sizes .on{font-weight:bold}
 
-/* ONLY USER-PROVIDED FONT: no other visual or functional changes */
-@font-face {
-  font-family: "Cyberpunks";
-  src: url("./assets/Cyberpunks.woff2?v=3") format("woff2");
-  font-style: normal;
-  font-weight: 100 900;
-  font-display: swap;
-}
-html, body, body *, button, input, select, textarea {
-  font-family: "Cyberpunks" !important;
-}
+
+
+/* Final site-wide font override: placed last so later body rules cannot replace it. */
+@font-face{font-family:"Cyberpunks";src:url("./assets/Cyberpunks.woff2?v=5") format("woff2");font-style:normal;font-weight:100 900;font-display:swap}
+html,body,body *,body *::before,body *::after{font-family:"Cyberpunks" !important}
 </style></head><body>
 <header><div class="nav"><a class="logo" id="logo" href="#/"></a><nav><a href="#/">Home</a><a href="#/shop">Collection</a><a href="#/cart">Cart (<span id="cn">0</span>)</a></nav></div></header>
 <main id="app"><div class="wrap">Loading…</div></main><footer><div id="ft"></div></footer>
