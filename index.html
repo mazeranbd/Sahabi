@@ -2,6 +2,8 @@
 <style>
 :root{--bg:#090909;--paper:#151515;--ink:#f2f2f2;--gold:#a8a8a8;--line:#333;--muted:#aaa;--red:#aaa}
 @font-face{font-family:'Cyberpunks';src:url('assets/Cyberpunks.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
+/* Use the supplied font throughout the site; only the font family changes. */
+html,body,body * ,body *::before,body *::after{font-family:'Cyberpunks'!important}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Arial,sans-serif}
 .logo,.logo small,.hero h1,h2,h3,.eb{font-family:'Cyberpunks',Arial,sans-serif;letter-spacing:.04em}
 .logo{font-size:22px}.logo small{font-size:10px;letter-spacing:.12em}h2{font-size:26px}h3{font-size:19px}
