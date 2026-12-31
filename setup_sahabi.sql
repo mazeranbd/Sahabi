@@ -205,7 +205,7 @@ begin
  if jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) not between 1 and 50 then raise exception 'Your cart is empty'; end if;
  select * into a from public.delivery_areas where id=p_area and active;
  if not found then raise exception 'Select a delivery area'; end if;
- v_no := 'MZ'||to_char(now() at time zone 'Asia/Dhaka','YYMMDD')||'-'||lpad(nextval('public.order_seq')::text,4,'0');
+ v_no := 'SB'||to_char(now() at time zone 'Asia/Dhaka','YYMMDD')||'-'||lpad(nextval('public.order_seq')::text,4,'0');
  insert into public.orders(id,order_no,idempotency_key,customer_name,phone,address,area_id,area_name,delivery_fee,subtotal,total,payment_method,payment_status,payment_ref,customer_note,special_request)
  values(v_id,v_no,p_key,trim(p_name),v_phone,trim(p_address),a.id,a.name,a.fee,0,0,p_pay,case when coalesce(trim(p_ref),'')<>'' then 'submitted' else 'unpaid' end,left(coalesce(trim(p_ref),''),40),left(coalesce(p_note,''),500),left(coalesce(p_special,''),500));
  for it in select (e->>'size_id')::uuid sid, sum((e->>'qty')::int)::int q from jsonb_array_elements(p_items) e group by 1 loop
