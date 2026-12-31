@@ -47,11 +47,11 @@ body{background:var(--bg);color:var(--ink)}header,footer{background:#050505;bord
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const C=window.MAZERAN_CONFIG||{},live=!!(C.url&&C.anonKey&&window.supabase),sb=live?supabase.createClient(C.url,C.anonKey):null;
-const DEF={brand:'SAHABI',tagline:'Spread the Sunnah',wa:'',home_featured:'trend',gold:'#a8a8a8',contact:'Set the official SAHABI contact number in Admin → Settings.',slide_secs:'7',bkash_enabled:'1',
+const DEF={brand:'SAHABI',tagline:'Spread the Sunnah',wa:'',gold:'#a8a8a8',contact:'Set the official SAHABI contact number in Admin → Settings.',slide_secs:'7',bkash_enabled:'1',
 notice:'If you choose bKash advance payment, send the amount to our bKash number and enter the transaction ID. We verify every payment manually.',
 policy_delivery:'We deliver across Bangladesh. The delivery charge depends on the area you select at checkout.',policy_return:'Please contact SAHABI through the contact details shown on this website for returns and refunds.',policy_privacy:'We use your name, phone and address only to process your order. We do not sell your information.'};
 for(let i=1;i<4;i++)Object.assign(DEF,{['h'+i+'_on']:'1',['h'+i+'_title']:['Discover your signature','Oud, reimagined','Wear your story'][i-1],['h'+i+'_text']:'Authentic luxury fragrances.',['h'+i+'_btn']:'Explore Collection',['h'+i+'_pos']:'left'});
-const SF=[['brand','Business name'],['tagline','Tagline'],['logo','Logo','img'],['home_featured','First homepage collection (trend, best, new)'],['gold','Accent colour','color'],['wa','WhatsApp number (with country code)'],['bkash','bKash number'],['bkash_enabled','bKash advance payment (1 = on, 0 = off)'],['notice','Payment notice','area'],['contact','Contact details','area'],['facebook','Facebook link (https://…)'],['instagram','Instagram link (https://…)'],['slide_secs','Hero slide duration (seconds)'],
+const SF=[['brand','Business name'],['tagline','Tagline'],['logo','Logo','img'],['gold','Accent colour','color'],['wa','WhatsApp number (with country code)'],['bkash','bKash number'],['bkash_enabled','bKash advance payment (1 = on, 0 = off)'],['notice','Payment notice','area'],['contact','Contact details','area'],['facebook','Facebook link (https://…)'],['instagram','Instagram link (https://…)'],['slide_secs','Hero slide duration (seconds)'],
 ...[1,2,3].flatMap(i=>[['h'+i+'_on','Slide '+i+' enabled (1 or 0)'],['h'+i+'_title','Slide '+i+' headline'],['h'+i+'_text','Slide '+i+' text','area'],['h'+i+'_img','Slide '+i+' poster/image','img'],['h'+i+'_video','Slide '+i+' video (MP4)','vid'],['h'+i+'_btn','Slide '+i+' button text'],['h'+i+'_link','Slide '+i+' button link (optional)'],['h'+i+'_pos','Slide '+i+' text position (left, center, right)']]),
 ['policy_delivery','Delivery policy','big'],['policy_return','Return & Refund policy','big'],['policy_privacy','Privacy policy','big']];
 const S={set:{},prods:[],cats:[],areas:[],costs:{},orders:[],view:'',user:null,isAdmin:false,at:'ov',edit:null,ofil:'all',pv:{},slide:0,q:'',cat:'All',sort:'new',busy:false,loaded:false,
@@ -70,7 +70,7 @@ const r=await Promise.all([sb.from('settings').select('*'),sb.from('products').s
 if(r.some(x=>x.error)){toast('Could not load store data. Please refresh.',1);return}
 S.set=Object.fromEntries(r[0].data.map(x=>[x.key,x.value]));S.prods=r[1].data.map(norm);S.cats=r[2].data;S.areas=r[3].data;S.loaded=true}
 function drawHead(){const b=g('brand'),l=g('logo');document.title=b+' | '+g('tagline');document.documentElement.style.setProperty('--gold',g('gold'));
-$('#logo').innerHTML=l?`<img src="${esc(l)}" alt="${esc(b)} logo"><small>${esc(g('tagline').toUpperCase())}</small>`:`<span>${esc(b)}<small>${esc(g('tagline').toUpperCase())}</small></span>`;
+$('#logo').innerHTML=(l?`<img src="${esc(l)}" alt="">`:'')+`<span>${esc(b)}<small>${esc(g('tagline').toUpperCase())}</small></span>`;
 const L=[['contact','Contact'],['policy_delivery','Delivery'],['policy_return','Returns & Refunds'],['policy_privacy','Privacy']].map(([k,n])=>`<a href="#/page/${k}">${n}</a>`).join('')+['facebook','instagram'].filter(k=>/^https:\/\//.test(g(k))).map(k=>`<a href="${esc(g(k))}" target="_blank" rel="noopener">${k[0].toUpperCase()+k.slice(1)}</a>`).join('');
 $('#ft').innerHTML=`<b style="color:#fff;font:20px Georgia">${esc(b)}</b><p>${esc(g('tagline'))}</p><p>${L}</p><p>© ${new Date().getFullYear()} ${esc(b)}</p>`}
 /* ---------- storefront ---------- */
@@ -78,7 +78,7 @@ function card(p){const lo=Math.min(...p.V.map(s=>price(p,s.price).now)),im=p.ima
 return`<a class="card" href="#/product/${esc(p.slug)}">${p.V.some(s=>price(p,s.price).on)?'<span class="badge">OFFER</span>':''}<div class="img">${im?`<img src="${esc(im)}" alt="${esc(p.name)}" loading="lazy">`:'M'}</div><div class="code">${esc(catName(p)).toUpperCase()}</div><h3>${esc(p.name)}</h3>${p.notes?`<div class="muted nt">${esc(p.notes)}</div>`:''}<div class="price">From ৳${lo}</div></a>`}
 const sec=(k,t)=>{const L=vis().filter(p=>(p.collections||[]).includes(k));return`<h2>${t}</h2>`+(L.length?`<div class="cw"><button class="o ar" aria-label="Previous" onclick="sc(this,-1)">‹</button><div class="car" tabindex="0" aria-label="${t}">${L.map(card).join('')}</div><button class="o ar" aria-label="Next" onclick="sc(this,1)">›</button></div>`:'<p class="muted">Coming soon.</p>')};
 const sc=(b,d)=>{const c=b.parentNode.querySelector('.car');c.scrollBy({left:d*c.clientWidth*.8,behavior:'smooth'})};
-const homeHTML=()=>{const order=['trend','best','new'],labels={trend:'Trending',best:'Best Seller',new:'New in Stock'},first=order.includes(g('home_featured'))?g('home_featured'):'trend',rest=order.filter(x=>x!==first);return `<div id="hero" class="hero"></div><div class="wrap"><div class="ctr"><a class="btn" href="#/shop">See Our Full Collection</a></div>${sec(first,labels[first])}<section id="sahabi3d" class="sahabi3d" aria-label="SAHABI interactive 3D bottle"><div class="s3d-copy"><span class="eb">THE SAHABI SIGNATURE</span><h2>Crafted to be remembered.</h2><p>Explore the bottle. Scroll to reveal the fragrance.</p><span class="s3d-hint">DRAG TO ROTATE · SCROLL TO EXPLORE</span></div><div class="s3d-stage"><div class="s3d-loading">Preparing the bottle…</div></div></section>${rest.map(k=>sec(k,labels[k])).join('')}<div class="ctr"><a class="btn" href="#/shop">Explore More</a></div></div>`};
+const homeHTML=()=>`<div id="hero" class="hero"></div><div class="wrap"><div class="ctr"><a class="btn" href="#/shop">See Our Full Collection</a></div>${sec('best','Best Seller')}${sec('trend','Trending')}${sec('new','New in Stock')}<div class="ctr"><a class="btn" href="#/shop">Explore More</a></div></div>`;
 function drawHero(){clearTimeout(ht);const h=$('#hero');if(!h)return;const sl=[1,2,3].filter(i=>g('h'+i+'_on')!='0');if(!sl.length){h.style.display='none';return}h.style.display='';S.slide%=sl.length;
 const i=sl[S.slide],pos=g('h'+i+'_pos'),img=g('h'+i+'_img'),vid=g('h'+i+'_video'),lk=g('h'+i+'_link'),rm=matchMedia('(prefers-reduced-motion:reduce)').matches;
 h.style.backgroundImage=img?`url("${encodeURI(img)}")`:'radial-gradient(ellipse at 78% 45%,#555,#242424 42%,#090909 75%)';
@@ -221,48 +221,4 @@ if(v=='cart'){m.innerHTML=cartHTML();drawLines()}else if(v=='admin')adminDraw();
 addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 setInterval(()=>{if(S.view=='admin'&&S.isAdmin&&!S.edit&&['ov','or'].includes(S.at)&&!document.hidden)adminLoad().then(adminDraw)},30000);
 (async()=>{await load();drawHead();if(live)sb.auth.onAuthStateChange((_e,s)=>setTimeout(()=>setUser(s),0));route()})();
-</script>
-<style>
-.sahabi3d{position:relative;min-height:620px;margin:55px 0 45px;background:radial-gradient(ellipse at 70% 50%,#242424 0%,#101010 42%,#080808 78%);border:1px solid #292929;overflow:hidden;display:grid;grid-template-columns:.8fr 1.2fr;align-items:center}
-.s3d-copy{padding:42px;z-index:1}.s3d-copy h2{font-size:clamp(30px,4vw,48px);max-width:400px}.s3d-copy p{color:#aaa;max-width:330px}.s3d-hint{font-size:10px;letter-spacing:2px;color:#777}.s3d-stage{height:600px;position:relative;touch-action:pan-y}.s3d-stage canvas{display:block;width:100%;height:100%;outline:none}.s3d-loading{position:absolute;inset:0;display:grid;place-items:center;color:#888;font-size:12px;letter-spacing:2px}
-@media(max-width:700px){.sahabi3d{grid-template-columns:1fr;min-height:620px;margin:35px 0}.s3d-copy{padding:26px 22px 0}.s3d-stage{height:420px}}
-@media(prefers-reduced-motion:reduce){.sahabi3d{scroll-behavior:auto}}
-</style>
-<script type="module">
-import * as THREE from 'https://esm.sh/three@0.160.0';
-import {OrbitControls} from 'https://esm.sh/three@0.160.0/examples/jsm/controls/OrbitControls.js';
-let active=null;
-function initSahabiBottle(){
- const host=document.querySelector('.s3d-stage');if(!host||host.dataset.ready)return;host.dataset.ready='1';
- const scene=new THREE.Scene();scene.background=null;
- const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,1.1,7.6);
- const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});host.querySelector('.s3d-loading')?.remove();renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;host.appendChild(renderer.domElement);
- const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.enablePan=false;controls.minDistance=5.5;controls.maxDistance=9;controls.minPolarAngle=1.05;controls.maxPolarAngle=2.05;controls.autoRotate=true;controls.autoRotateSpeed=.45;
- scene.add(new THREE.HemisphereLight(0xffffff,0x171717,2.1));
- const key=new THREE.DirectionalLight(0xffffff,3.2);key.position.set(3,5,5);scene.add(key);
- const rim=new THREE.PointLight(0xc9c9c9,35,12);rim.position.set(-3,2,2);scene.add(rim);
- const gold=new THREE.PointLight(0xe6bd62,8,5);gold.position.set(1,0,2);scene.add(gold);
- const bottle=new THREE.Group();scene.add(bottle);
- const glass=new THREE.MeshPhysicalMaterial({color:0xe8e5dd,metalness:0,roughness:.08,transmission:.88,thickness:.55,ior:1.46,transparent:true,opacity:.35,clearcoat:1});
- const body=new THREE.Mesh(new THREE.CylinderGeometry(.78,.78,2.25,64,1,false),glass);body.position.y=0; bottle.add(body);
- const base=new THREE.Mesh(new THREE.CylinderGeometry(.78,.78,.12,64),new THREE.MeshPhysicalMaterial({color:0xd6d2c6,transparent:true,opacity:.48,roughness:.12,metalness:.05}));base.position.y=-1.12;bottle.add(base);
- const liquid=new THREE.Mesh(new THREE.CylinderGeometry(.69,.69,1.42,64),new THREE.MeshPhysicalMaterial({color:0xc6a34c,roughness:.16,metalness:.04,transparent:true,opacity:.83}));liquid.position.y=-.37;bottle.add(liquid);
- const neck=new THREE.Mesh(new THREE.CylinderGeometry(.43,.43,.32,48),glass);neck.position.y=1.25;bottle.add(neck);
- const capMat=new THREE.MeshStandardMaterial({color:0x080808,metalness:.48,roughness:.18});
- const cap=new THREE.Group();const capBody=new THREE.Mesh(new THREE.CylinderGeometry(.48,.48,.92,48),capMat);capBody.position.y=1.83;cap.add(capBody);
- const capTop=new THREE.Mesh(new THREE.CylinderGeometry(.49,.49,.08,48),new THREE.MeshStandardMaterial({color:0x171717,metalness:.35,roughness:.14}));capTop.position.y=2.3;cap.add(capTop);bottle.add(cap);
- const texCanvas=document.createElement('canvas');texCanvas.width=1024;texCanvas.height=512;const ctx=texCanvas.getContext('2d');ctx.fillStyle='#090909';ctx.fillRect(0,0,1024,512);ctx.fillStyle='#eeeeee';ctx.fillRect(0,12,1024,7);ctx.fillRect(0,493,1024,7);ctx.font='bold 112px Arial';ctx.textAlign='center';ctx.fillText('SAHABI',512,310);ctx.font='24px Arial';ctx.fillStyle='#bcbcbc';ctx.fillText('VOL. 01',512,220);
- const tex=new THREE.CanvasTexture(texCanvas);tex.colorSpace=THREE.SRGBColorSpace;
- const label=new THREE.Mesh(new THREE.CylinderGeometry(.787,.787,.9,64,1,true),new THREE.MeshStandardMaterial({map:tex,roughness:.5,metalness:.1}));label.position.y=.02;bottle.add(label);
- const fluidCurve=new THREE.CatmullRomCurve3([new THREE.Vector3(0,1.1,0),new THREE.Vector3(.15,1.7,.05),new THREE.Vector3(.55,2.05,.1),new THREE.Vector3(.85,2.2,.12),new THREE.Vector3(1.05,2.1,.1)]);
- const stream=new THREE.Mesh(new THREE.TubeGeometry(fluidCurve,80,.055,12,false),new THREE.MeshPhysicalMaterial({color:0xc8a34d,metalness:.15,roughness:.12,transparent:true,opacity:.85}));stream.visible=false;scene.add(stream);
- const floor=new THREE.Mesh(new THREE.CircleGeometry(2.4,64),new THREE.MeshBasicMaterial({color:0x151515,transparent:true,opacity:.22}));floor.rotation.x=-Math.PI/2;floor.position.y=-1.3;scene.add(floor);
- const resize=()=>{const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix()};new ResizeObserver(resize).observe(host);resize();
- const start=window.scrollY,section=document.querySelector('.sahabi3d');let raf=0;
- function frame(){raf=requestAnimationFrame(frame);const rect=section.getBoundingClientRect(),vh=innerHeight;const progress=THREE.MathUtils.clamp((vh*.82-rect.top)/(rect.height*.82),0,1);bottle.position.x=THREE.MathUtils.lerp(0,1.15,progress);bottle.position.y=THREE.MathUtils.lerp(0,.18,progress);bottle.rotation.z=THREE.MathUtils.lerp(0,-.12,progress);cap.position.y=THREE.MathUtils.lerp(0,.7,progress);stream.visible=progress>.42;stream.scale.setScalar(THREE.MathUtils.clamp((progress-.42)/.4,0,1));controls.update();renderer.render(scene,camera)}
- frame();active={renderer,raf};
-}
-const boot=()=>{if(location.hash===''||location.hash==='#/'||location.hash==='#'){try{initSahabiBottle()}catch(err){console.error('SAHABI 3D bottle failed to initialize:',err);const stage=document.querySelector('.s3d-stage');if(stage){const msg=stage.querySelector('.s3d-loading')||document.createElement('div');msg.className='s3d-loading';msg.textContent='3D bottle unavailable. Please refresh or use a WebGL-enabled browser.';if(!msg.parentNode)stage.appendChild(msg)}}}};
-window.addEventListener('hashchange',()=>setTimeout(boot,50));window.addEventListener('load',()=>setTimeout(boot,100));setTimeout(boot,250);
-</script>
-</body></html>
+</script></body></html>
