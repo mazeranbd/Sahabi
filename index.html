@@ -2,8 +2,6 @@
 <style>
 :root{--bg:#090909;--paper:#151515;--ink:#f2f2f2;--gold:#a8a8a8;--line:#333;--muted:#aaa;--red:#aaa}
 @font-face{font-family:'Cyberpunks';src:url('assets/Cyberpunks.woff2') format('woff2');font-style:normal;font-weight:400;font-display:swap}
-/* Use the supplied font throughout the site; only the font family changes. */
-html,body,body * ,body *::before,body *::after{font-family:'Cyberpunks'!important}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Arial,sans-serif}
 .logo,.logo small,.hero h1,h2,h3,.eb{font-family:'Cyberpunks',Arial,sans-serif;letter-spacing:.04em}
 .logo{font-size:22px}.logo small{font-size:10px;letter-spacing:.12em}h2{font-size:26px}h3{font-size:19px}
@@ -47,10 +45,10 @@ body{background:var(--bg);color:var(--ink)}header,footer{background:#050505;bord
 
 
 
-/* Final site-wide font override: placed last so later body rules cannot replace it. */
+/* Cyberpunks is reserved for the requested brand and storefront headings. */
 @font-face{font-family:"Cyberpunks";src:url("./assets/Cyberpunks.woff2?v=5") format("woff2");font-style:normal;font-weight:100 900;font-display:swap}
-html,body,body *,body *::before,body *::after{font-family:"Cyberpunks" !important}
-html,body,body *,body *::before,body *::after{letter-spacing:.12em !important}
+.logo,.logo small,.nav nav a,.hero,.hero *, .section-title,.footer-title{font-family:"Cyberpunks" !important}
+html,body,body *{letter-spacing:.12em !important}
 h1,h2,h3,.logo,.btn,button,nav a{letter-spacing:.17em !important}
 </style></head><body>
 <header><div class="nav"><a class="logo" id="logo" href="#/"></a><nav><a href="#/">Home</a><a href="#/shop">Collection</a><a href="#/cart">Cart (<span id="cn">0</span>)</a></nav></div></header>
@@ -85,11 +83,11 @@ S.set=Object.fromEntries(r[0].data.map(x=>[x.key,x.value]));S.prods=r[1].data.ma
 function drawHead(){const b=g('brand'),l=g('logo');document.title=b+' | '+g('tagline');document.documentElement.style.setProperty('--gold',g('gold'));
 $('#logo').innerHTML=(l?`<img src="${esc(l)}" alt="">`:'')+`<span>${esc(b)}<small>${esc(g('tagline').toUpperCase())}</small></span>`;
 const L=[['contact','Contact'],['policy_delivery','Delivery'],['policy_return','Returns & Refunds'],['policy_privacy','Privacy']].map(([k,n])=>`<a href="#/page/${k}">${n}</a>`).join('')+['facebook','instagram'].filter(k=>/^https:\/\//.test(g(k))).map(k=>`<a href="${esc(g(k))}" target="_blank" rel="noopener">${k[0].toUpperCase()+k.slice(1)}</a>`).join('');
-$('#ft').innerHTML=`<b style="color:#fff;font:20px Georgia">${esc(b)}</b><p>${esc(g('tagline'))}</p><p>${L}</p><p>© ${new Date().getFullYear()} ${esc(b)}</p>`}
+$('#ft').innerHTML=`<b class="footer-title" style="color:#fff;font:20px Georgia">${esc(b)}</b><p>${esc(g('tagline'))}</p><p>${L}</p><p>© ${new Date().getFullYear()} ${esc(b)}</p>`}
 /* ---------- storefront ---------- */
 function card(p){const lo=Math.min(...p.V.map(s=>price(p,s.price).now)),im=p.image||'';
 return`<a class="card" href="#/product/${esc(p.slug)}">${p.V.some(s=>price(p,s.price).on)?'<span class="badge">OFFER</span>':''}<div class="img">${im?`<img src="${esc(im)}" alt="${esc(p.name)}" loading="lazy">`:'M'}</div><div class="code">${esc(catName(p)).toUpperCase()}</div><h3>${esc(p.name)}</h3>${p.notes?`<div class="muted nt">${esc(p.notes)}</div>`:''}<div class="price">From ৳${lo}</div></a>`}
-const sec=(k,t)=>{const L=vis().filter(p=>(p.collections||[]).includes(k));return`<h2>${t}</h2>`+(L.length?`<div class="cw"><button class="o ar" aria-label="Previous" onclick="sc(this,-1)">‹</button><div class="car" tabindex="0" aria-label="${t}">${L.map(card).join('')}</div><button class="o ar" aria-label="Next" onclick="sc(this,1)">›</button></div>`:'<p class="muted">Coming soon.</p>')};
+const sec=(k,t)=>{const L=vis().filter(p=>(p.collections||[]).includes(k));return`<h2 class="${k=='trend'||k=='new'?'section-title':''}">${t}</h2>`+(L.length?`<div class="cw"><button class="o ar" aria-label="Previous" onclick="sc(this,-1)">‹</button><div class="car" tabindex="0" aria-label="${t}">${L.map(card).join('')}</div><button class="o ar" aria-label="Next" onclick="sc(this,1)">›</button></div>`:'<p class="muted">Coming soon.</p>')};
 const sc=(b,d)=>{const c=b.parentNode.querySelector('.car');c.scrollBy({left:d*c.clientWidth*.8,behavior:'smooth'})};
 const homeHTML=()=>`<div id="hero" class="hero"></div><div class="wrap"><div class="ctr"><a class="btn" href="#/shop">See Our Full Collection</a></div>${sec('best','Best Seller')}${sec('trend','Trending')}${sec('new','New in Stock')}<div class="ctr"><a class="btn" href="#/shop">Explore More</a></div></div>`;
 function drawHero(){clearTimeout(ht);const h=$('#hero');if(!h)return;const sl=[1,2,3].filter(i=>g('h'+i+'_on')!='0');if(!sl.length){h.style.display='none';return}h.style.display='';S.slide%=sl.length;
@@ -98,7 +96,7 @@ h.style.backgroundImage=img?`url("${encodeURI(img)}")`:'radial-gradient(ellipse 
 h.style.justifyContent=pos=='center'?'center':pos=='right'?'flex-end':'flex-start';h.style.textAlign=['left','center','right'].includes(pos)?pos:'left';
 h.innerHTML=(vid&&!rm?`<video class="hv" src="${esc(vid)}" poster="${esc(img)}" muted autoplay loop playsinline preload="metadata" onerror="this.remove()"></video>`:'')+`<div><div class="eb">${esc(g('tagline').toUpperCase())}</div><h1>${esc(g('h'+i+'_title'))}</h1><p>${esc(g('h'+i+'_text'))}</p><a class="btn" href="${/^https?:\/\/|^#\//.test(lk)?esc(lk):'#/shop'}">${esc(g('h'+i+'_btn'))}</a></div><div class="dots">${sl.map((_,n)=>`<button aria-label="Slide ${n+1}" class="${n==S.slide?'on':''}" onclick="S.slide=${n};drawHero()"></button>`).join('')}</div>`;
 if(sl.length>1&&!rm)ht=setTimeout(()=>{S.slide++;drawHero()},Math.max(3,+g('slide_secs')||7)*1000)}
-const shopHTML=()=>`<div class="wrap"><h2>Our Collection</h2><div class="bar"><input id="sq" placeholder="Search name or code" aria-label="Search" value="${esc(S.q)}" oninput="S.q=this.value;drawShop()"><select aria-label="Sort" onchange="S.sort=this.value;drawShop()">${[['new','Newest'],['lo','Price: low to high'],['hi','Price: high to low'],['az','Name A–Z']].map(([k,l])=>`<option value="${k}" ${S.sort==k?'selected':''}>${l}</option>`).join('')}</select></div><div class="chips" id="chips"></div><div class="grid" id="grid"></div></div>`;
+const shopHTML=()=>`<div class="wrap"><h2 class="section-title">Our Collection</h2><div class="bar"><input id="sq" placeholder="Search name or code" aria-label="Search" value="${esc(S.q)}" oninput="S.q=this.value;drawShop()"><select aria-label="Sort" onchange="S.sort=this.value;drawShop()">${[['new','Newest'],['lo','Price: low to high'],['hi','Price: high to low'],['az','Name A–Z']].map(([k,l])=>`<option value="${k}" ${S.sort==k?'selected':''}>${l}</option>`).join('')}</select></div><div class="chips" id="chips"></div><div class="grid" id="grid"></div></div>`;
 function drawShop(){const cs=['All',...S.cats.filter(c=>c.active).map(c=>c.name)];$('#chips').innerHTML=cs.map(c=>`<button class="${S.cat==c?'on':''}" data-c="${esc(c)}" onclick="S.cat=this.dataset.c;drawShop()">${esc(c)}</button>`).join('');
 const q=S.q.toLowerCase(),lo=p=>Math.min(...p.V.map(s=>price(p,s.price).now));
 const L=vis().filter(p=>(S.cat=='All'||cn(p).includes(S.cat))&&(p.name+p.code+catName(p)).toLowerCase().includes(q));
