@@ -229,14 +229,14 @@ setInterval(()=>{if(S.view=='admin'&&S.isAdmin&&!S.edit&&['ov','or'].includes(S.
 @media(prefers-reduced-motion:reduce){.sahabi3d{scroll-behavior:auto}}
 </style>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-import {OrbitControls} from 'https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/controls/OrbitControls.js';
+import * as THREE from 'https://esm.sh/three@0.160.0';
+import {OrbitControls} from 'https://esm.sh/three@0.160.0/examples/jsm/controls/OrbitControls.js';
 let active=null;
 function initSahabiBottle(){
  const host=document.querySelector('.s3d-stage');if(!host||host.dataset.ready)return;host.dataset.ready='1';
  const scene=new THREE.Scene();scene.background=null;
  const camera=new THREE.PerspectiveCamera(34,1,.1,100);camera.position.set(0,1.1,7.6);
- const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;host.appendChild(renderer.domElement);
+ const renderer=new THREE.WebGLRenderer({antialias:true,alpha:true});host.querySelector('.s3d-loading')?.remove();renderer.setPixelRatio(Math.min(devicePixelRatio,1.7));renderer.outputColorSpace=THREE.SRGBColorSpace;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.25;host.appendChild(renderer.domElement);
  const controls=new OrbitControls(camera,renderer.domElement);controls.enableDamping=true;controls.enablePan=false;controls.minDistance=5.5;controls.maxDistance=9;controls.minPolarAngle=1.05;controls.maxPolarAngle=2.05;controls.autoRotate=true;controls.autoRotateSpeed=.45;
  scene.add(new THREE.HemisphereLight(0xffffff,0x171717,2.1));
  const key=new THREE.DirectionalLight(0xffffff,3.2);key.position.set(3,5,5);scene.add(key);
@@ -262,7 +262,7 @@ function initSahabiBottle(){
  function frame(){raf=requestAnimationFrame(frame);const rect=section.getBoundingClientRect(),vh=innerHeight;const progress=THREE.MathUtils.clamp((vh*.82-rect.top)/(rect.height*.82),0,1);bottle.position.x=THREE.MathUtils.lerp(0,1.15,progress);bottle.position.y=THREE.MathUtils.lerp(0,.18,progress);bottle.rotation.z=THREE.MathUtils.lerp(0,-.12,progress);cap.position.y=THREE.MathUtils.lerp(0,.7,progress);stream.visible=progress>.42;stream.scale.setScalar(THREE.MathUtils.clamp((progress-.42)/.4,0,1));controls.update();renderer.render(scene,camera)}
  frame();active={renderer,raf};
 }
-const boot=()=>{if(location.hash===''||location.hash==='#/'||location.hash==='#')initSahabiBottle()};
+const boot=()=>{if(location.hash===''||location.hash==='#/'||location.hash==='#'){try{initSahabiBottle()}catch(err){console.error('SAHABI 3D bottle failed to initialize:',err);const stage=document.querySelector('.s3d-stage');if(stage){const msg=stage.querySelector('.s3d-loading')||document.createElement('div');msg.className='s3d-loading';msg.textContent='3D bottle unavailable. Please refresh or use a WebGL-enabled browser.';if(!msg.parentNode)stage.appendChild(msg)}}}};
 window.addEventListener('hashchange',()=>setTimeout(boot,50));window.addEventListener('load',()=>setTimeout(boot,100));setTimeout(boot,250);
 </script>
 </body></html>
