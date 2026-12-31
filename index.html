@@ -50,6 +50,8 @@ body{background:var(--bg);color:var(--ink)}header,footer{background:#050505;bord
 /* Final site-wide font override: placed last so later body rules cannot replace it. */
 @font-face{font-family:"Cyberpunks";src:url("./assets/Cyberpunks.woff2?v=5") format("woff2");font-style:normal;font-weight:100 900;font-display:swap}
 html,body,body *,body *::before,body *::after{font-family:"Cyberpunks" !important}
+html,body,body *,body *::before,body *::after{letter-spacing:.075em !important}
+h1,h2,h3,.logo,.btn,button,nav a{letter-spacing:.11em !important}
 </style></head><body>
 <header><div class="nav"><a class="logo" id="logo" href="#/"></a><nav><a href="#/">Home</a><a href="#/shop">Collection</a><a href="#/cart">Cart (<span id="cn">0</span>)</a></nav></div></header>
 <main id="app"><div class="wrap">Loading…</div></main><footer><div id="ft"></div></footer>
