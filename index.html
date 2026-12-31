@@ -226,3 +226,7 @@ addEventListener('hashchange',()=>{route();scrollTo(0,0)});
 setInterval(()=>{if(S.view=='admin'&&S.isAdmin&&!S.edit&&['ov','or'].includes(S.at)&&!document.hidden)adminLoad().then(adminDraw)},30000);
 (async()=>{await load();drawHead();if(live)sb.auth.onAuthStateChange((_e,s)=>setTimeout(()=>setUser(s),0));route()})();
 </script></body></html>
+
+/* Global readable spacing for Cyberpunks across the storefront and admin UI */
+html,body,body *,body *::before,body *::after{letter-spacing:.12em!important}
+h1,h2,h3,.logo,.btn,button,nav a,.eb{letter-spacing:.17em!important}
